@@ -169,7 +169,7 @@
     if (!document.body.classList.contains('t26')) button.classList.add('btn--teal');
     button.textContent = 'Mua ngay';
     const note = $('#pd-web-note');
-    if (note) note.textContent = 'Đặt trên web: thanh toán khi nhận hàng (COD) hoặc chuyển khoản qua mã QR. Phí ship 25.000đ, miễn ship cho đơn từ 300.000đ.';
+    if (note) note.textContent = 'Đặt trên web: thanh toán khi nhận hàng (COD). Phí ship 25.000đ, miễn ship cho đơn từ 300.000đ.';
     const error = h('p', { class: 'pd-error', role: 'alert', hidden: true });
     button.closest('.pd-actions').after(error);
     applyStock(sku, form, button);
@@ -372,8 +372,7 @@
       h('legend', {}, '2. Cách thanh toán'),
       h('label', { class: 'shop-method' }, h('input', { type: 'radio', name: 'method', value: 'cod', checked: true }), icon('truck'),
         h('span', {}, h('strong', {}, 'Thanh toán khi nhận hàng (COD)'), h('small', {}, 'Nhân viên gọi hoặc nhắn Zalo xác nhận đơn trước khi giao. Được kiểm tra và thử hàng khi nhận.'))),
-      h('label', { class: 'shop-method' }, h('input', { type: 'radio', name: 'method', value: 'bank' }), icon('qr'),
-        h('span', {}, h('strong', {}, 'Chuyển khoản qua mã QR'), h('small', {}, 'Quét mã QR có sẵn số tiền và nội dung ở bước sau. Tài khoản nhận tiền giai đoạn đầu là tài khoản cá nhân; tên chủ tài khoản hiển thị đầy đủ ở bước sau. Comfycare không bao giờ hỏi mã OTP.'))),
+      // Chuyển khoản QR tắt 02/12/2026 (API BANK_ENABLED="false"): web chỉ nhận COD.
       h('p', { class: 'shop-field__error', id: 'co-method-error', hidden: true }));
     const consent = h('div', { class: 'shop-field shop-consent', 'data-field': 'accept_terms' },
       h('label', {}, h('input', { type: 'checkbox', name: 'accept_terms', required: true }),

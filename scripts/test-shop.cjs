@@ -130,37 +130,18 @@ fs.mkdirSync(out, { recursive: true });
     assert.doesNotMatch(await page.locator('.shop-summary').innerText(), /Mua thêm/);
     results.push(`COD: ${codCode}, tổng 135.500đ, giỏ xóa sau khi đặt`);
 
-    // 3. Chuyển khoản: QR, webhook giả lập → trang tự đổi "Đã nhận thanh toán".
+    // 3. Chuyển khoản QR đã tắt 02/12/2026: trang thanh toán chỉ còn COD.
     await page.evaluate(() => localStorage.setItem('cc-cart', JSON.stringify([{ sku: 'CS22', size: 'L', color: 'Da', quantity: 1 }])));
     await page.goto(`${base}/thanh-toan/`);
     await page.locator('.shop-form').waitFor();
-    await page.fill('#co-name', 'Khách Thử Chuyển Khoản');
-    await page.fill('#co-phone', '0900000004');
-    await page.selectOption('#co-province', 'Thành phố Hà Nội');
-    await page.selectOption('#co-ward', 'Phường Hoàn Kiếm');
-    await page.fill('#co-address', '4 Đường Thử');
-    await page.locator('label.shop-method:has(input[value="bank"])').click();
-    await page.locator('input[name="accept_terms"]').check();
-    await Promise.all([page.waitForURL('**/don-hang/?ma=*'), page.locator('.shop-form button[type="submit"]').click()]);
-    await page.locator('.order-pay').waitFor();
-    const bankCode = new URL(page.url()).searchParams.get('ma');
-    const qr = new URL(await page.locator('.order-qr').getAttribute('src'));
-    assert.equal(qr.searchParams.get('amount'), '303000');
-    assert.equal(qr.searchParams.get('des'), bankCode);
-    assert.match(await page.locator('.order-countdown').innerText(), /^(29|30):\d\d$/);
-    await noOverflow(page, 'order-bank');
-    const hook = await fetch(`${apiBase}/api/webhooks/sepay`, {
-      method: 'POST', headers: { 'content-type': 'application/json', authorization: `Apikey ${sepayKey}` },
-      body: JSON.stringify({ id: `test-${Date.now()}`, gateway: 'MBBank', transactionDate: '', accountNumber: '', code: null, content: `NAP ${bankCode} CHUYEN`, transferType: 'in', description: '', transferAmount: 303000, accumulated: 0, referenceCode: 'TEST' }),
-    });
-    assert.deepEqual(await hook.json(), { success: true });
-    await page.waitForFunction(() => document.querySelector('.order-status h2')?.textContent === 'Đã nhận thanh toán', null, { timeout: 15000 });
-    assert.equal(await page.locator('.order-pay').count(), 0);
-    results.push(`Chuyển khoản: ${bankCode}, QR 303.000đ, webhook → Đã nhận thanh toán`);
+    assert.equal(await page.locator('input[name="method"][value="bank"]').count(), 0, 'không còn lựa chọn chuyển khoản');
+    assert.equal(await page.locator('input[name="method"][value="cod"]').isChecked(), true);
+    assert.doesNotMatch(await page.locator('.shop-form').innerText(), /chuyển khoản|mã QR/i);
+    results.push('Thanh toán: chỉ COD, không còn chuyển khoản QR');
 
-    // Meta Pixel: AddToCart, InitiateCheckout, Purchase (COD khi tạo đơn, chuyển khoản khi đã trả) — ghi qua sự kiện cc:track.
+    // Meta Pixel: AddToCart, InitiateCheckout, Purchase (COD khi tạo đơn) — ghi qua sự kiện cc:track.
     const tracked = await page.evaluate(() => JSON.parse(sessionStorage.getItem('__tracked') || '[]'));
-    assert.deepEqual(tracked, ['AddToCart', 'InitiateCheckout', 'Purchase', 'InitiateCheckout', 'Purchase']);
+    assert.deepEqual(tracked, ['AddToCart', 'InitiateCheckout', 'Purchase', 'InitiateCheckout']);
     assert.ok((await fbEvents(page)).includes('Purchase'), 'lệnh fbq Purchase có trong hàng đợi Pixel');
     results.push(`Pixel: ${tracked.join(' → ')}`);
 
@@ -170,14 +151,14 @@ fs.mkdirSync(out, { recursive: true });
     await lookup.evaluate(() => sessionStorage.removeItem('cc-last-order'));
     await lookup.reload();
     await lookup.locator('.shop-lookup').waitFor();
-    await lookup.fill('#co-code', bankCode.toLowerCase());
+    await lookup.fill('#co-code', codCode.toLowerCase());
     await lookup.fill('#co-phone', '0911111111');
     await lookup.locator('.shop-lookup button[type="submit"]').click();
     await lookup.locator('.shop-lookup .shop-alert').waitFor();
-    await lookup.fill('#co-code', bankCode);
-    await lookup.fill('#co-phone', '0900000004');
+    await lookup.fill('#co-code', codCode);
+    await lookup.fill('#co-phone', '0900000003');
     await lookup.locator('.shop-lookup button[type="submit"]').click();
-    await lookup.waitForFunction(() => document.querySelector('.order-status h2')?.textContent === 'Đã nhận thanh toán');
+    await lookup.waitForFunction(() => document.querySelector('.order-status h2')?.textContent === 'Đã nhận đơn – chờ xác nhận');
     await noOverflow(lookup, 'order-lookup');
     results.push('Tra cứu: sai SĐT báo lỗi, đúng mã + SĐT hiện đơn');
 
