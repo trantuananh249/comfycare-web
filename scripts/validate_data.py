@@ -4,8 +4,8 @@ import re, json, sqlite3, hashlib
 from workspace_paths import SITE as PROJECT, BRAIN_DB, CONTENT, QA_BASELINES
 # Nguồn duy nhất: Tuấn Anh Workspace/brain/brain.db
 BASELINE=QA_BASELINES/"data-brain-20261012"
-# Hash brain.db hiện hành so với baseline mới nhất (02/12: thêm business 88 — website chỉ COD).
-DB_BASELINE=QA_BASELINES/"brain-baseline-20261202e.json"
+# Hash brain.db hiện hành so với baseline mới nhất (02/12: thêm business 89 — bỏ combo CS21 300.000đ trên Fanpage).
+DB_BASELINE=QA_BASELINES/"brain-baseline-20261202f.json"
 OUT=PROJECT/"outputs/data-validation"
 OUT.mkdir(parents=True, exist_ok=True)
 DATA=CONTENT
@@ -59,7 +59,8 @@ check(len(obs)==len(set(obs))==15,'OBJECTION_IDS')
 check('**Đôi (2 chiếc)**' in text('products/CS25.md'),'CS25_UNIT')
 check(text('products/CS14.md').startswith('# CS14 — Đai thể thao áp lực hỗ trợ đầu gối'),'CS14_NAME')
 check(not (DATA/'products/CS32.md').exists(),'NO_UNCONFIRMED_PRODUCT')
-check('chỉ bán combo 2 đôi 300.000đ' in text('products/CS21.md'),'CS21_FANPAGE')
+# business 89 (02/12/2026): bỏ combo CS21 300.000đ; Fanpage 1 đôi 178.000đ + ship, từ 2 đôi 160.000đ/đôi.
+check('160.000đ/đôi' in text('products/CS21.md') and 'chỉ bán combo 2 đôi 300.000đ' not in text('products/CS21.md'),'CS21_FANPAGE')
 check('178.000đ' in text('products/CS21.md') and '199.000đ/đôi chưa được áp dụng' in text('products/CS21.md'),'NO_EXPERIMENTAL_PRICE')
 changed=[]
 for f in (BASELINE/'before').rglob('*.md'):
