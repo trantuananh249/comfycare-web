@@ -54,10 +54,10 @@ const pages = ['', 'cart/', 'cau-hoi-thuong-gap/', 'chinh-sach-bao-mat/', 'chinh
     }
     await send('Chon size the nao?', /số đo chân/);
     await send('Giá bao nhiêu?', /mẫu nào/);
-    await send('CS21', /178\.500/);
+    await send('CS21', /178\.000/);
     await send('Fanpage', /300\.000/);
-    await send('Shopee', /178\.500/);
-    await send('CS21 gia bao nhieu?', /178\.500/);
+    await send('Shopee', /178\.000/);
+    await send('CS21 gia bao nhieu?', /178\.000/);
     await send('phi ship fanpage', /25\.000/);
     // Từ 26/10/2026 (mở bán web) câu ship gộp kênh website và sàn.
     await send('shopee', /bước đặt hàng của sàn/);
