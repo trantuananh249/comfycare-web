@@ -24,6 +24,9 @@ PAGE_SKUS = ['CS21', 'CS22', 'CS23', 'CS24', 'CS26', 'CS27', 'CS33', 'CS34', 'CS
              'CS25', 'CS28', 'CS29', 'CS30', 'CS31', 'CS11', 'CS12', 'CS14', 'CS110', 'CS100', 'CS101']
 # Ảnh sàn không đưa lên web vì trái brain. Trống từ 24/10/2026: CS12 ảnh 3, CS14 ảnh 5 đã sửa theo brain.
 GALLERY_SKIP = {}
+# Dòng thông tin trong file mô tả sàn đã lệch brain, bỏ khi sinh trang. Tất quần CS33–35 không có hạt silicon
+# (anh chốt 02/12/2026, brain business 85, J.4); file mô tả sàn cũ còn ghi có. Xoá mục khi file mô tả đã sinh lại từ brain.
+FACT_SKIP = {sku: ('Có hạt silicon ở phần viền',) for sku in ('CS33', 'CS34', 'CS35')}
 # Ảnh trong gallery có bảng size + vị trí đo, dùng làm hình minh họa ở khối chọn size (dòng y tế dùng measure-leg).
 SIZE_FIGURE = {'CS25': 8, 'CS28': 9, 'CS29': 9, 'CS30': 8, 'CS31': 9, 'CS11': 3, 'CS12': 3, 'CS14': 5, 'CS110': 4}
 # Số đo cần lấy theo F.3–F.7 cho mã ngoài dòng y tế. Ghi chú chọn size lấy từ file mô tả (mục HƯỚNG DẪN CHỌN SIZE).
@@ -342,7 +345,7 @@ def render_page(p, head, css_version, js_version, theme_version):
         key, sep, value = line.partition(': ')
         if not sep:
             key, value = 'Đặc điểm', line
-        if key in ('Tên sản phẩm', 'Thương hiệu'):
+        if key in ('Tên sản phẩm', 'Thương hiệu') or value in FACT_SKIP.get(sku, ()):
             continue
         facts.append((key, value[:1].upper() + value[1:]))
     fact_rows = '\n'.join(f'                <div><dt>{escape(k)}</dt><dd>{escape(v)}</dd></div>' for k, v in facts)

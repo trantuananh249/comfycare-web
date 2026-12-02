@@ -60,8 +60,10 @@ check(len(cs14_rows) == 2 and all('kg' not in row for row in cs14_rows), 'CS14 w
 check('≤44 cm' in size_page and '&gt;44–52 cm' in size_page and 'trên 52 cm' in size_page, 'CS14 web boundaries and unsupported size')
 for sku in ('CS11','CS12','CS14','CS110'):
     check('55% Nylon + 35% Polyester + 10% Spandex' in read(CONTENT/'products'/f'{sku}.md'), 'C1 composition: '+sku)
+# Tất quần không có hạt silicon (anh chốt 02/12/2026, business 85; thay xác nhận 25/09/2026).
 for sku in ('CS33','CS34','CS35'):
-    check('Có silicon theo v3.2 J.4' in read(CONTENT/'products'/f'{sku}.md'), 'Silicone: '+sku)
+    check('Không có hạt silicon' in read(CONTENT/'products'/f'{sku}.md'), 'Silicone: '+sku)
+    check('hạt silicon' not in read(PROJECT/'san-pham'/sku.lower()/'index.html'), 'Silicone web: '+sku)
 for rel in ('index.html','cau-hoi-thuong-gap/index.html','huong-dan-su-dung/index.html','chatbot.js'):
     page = read(PROJECT/rel)
     check(not any(old in page for old in ('12 giờ', '1–2 giờ/ngày', '1-2 giờ/ngày')), 'Obsolete wear schedule: '+rel)
