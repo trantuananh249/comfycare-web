@@ -746,7 +746,13 @@ a.t-sku:hover { background: #ffe2b8; }
   .t26 [data-site-header] { min-height: 121px; }
   .t26 .brand span { font-size: 21px; }
   .t26 .brand img { width: 40px; height: 40px; flex-basis: 40px; }
+  .t26 .t-hero__media { margin-inline: -12px; } /* khớp lề container 12px, tránh tràn ngang 4px */
   .a26-lead, .a26-why p { font-size: 17px; }
+}
+/* Màn rất hẹp (≤360px, vd 320px): thu nhỏ logo để nút menu không tràn ngang (02/12/2026). */
+@media (max-width: 360px) {
+  .t26 .brand span { font-size: 17px; }
+  .t26 .brand img { width: 34px; height: 34px; flex-basis: 34px; }
 }
 
 /* Chính sách đổi trả theo đúng layout duyệt (6-chinh-sach-doi-tra), 04/11/2026. */
@@ -1130,4 +1136,7 @@ a.t-sku:hover { background: #ffe2b8; }
   .t26 .rv-card__proof img { height: 64px; }
   .t26 .rv-summary { font-size: 14px; white-space: nowrap; }
   .t26 .rv-summary .rv-stars { font-size: 16px; margin-right: 6px; letter-spacing: 1px; }
+}
+@media (max-width: 360px) {
+  .t26 .rv-summary { white-space: normal; } /* 320px: dòng 5 sao không vừa một dòng, cho xuống dòng (02/12/2026) */
 }

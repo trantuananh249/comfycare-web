@@ -41,8 +41,11 @@ fs.mkdirSync(out, { recursive: true });
       const ctx = await browser.newContext(); await block(ctx);
       const page = await ctx.newPage(); watch(page);
       await page.goto(`${base}/`);
-      assert.equal(await page.locator('.product-card .btn-web-buy').count(), 8, 'thẻ trang chủ là link Mua ngay');
-      assert.equal(await page.locator('.product-card .btn-web-soon').count(), 0);
+      // Trang chủ giao diện 2026: thẻ sản phẩm c26-card, nút "Chọn size" dẫn tới trang sản phẩm (nơi có Mua ngay).
+      const cards = await page.locator('.c26-card').count();
+      assert.ok(cards >= 4, 'trang chủ có thẻ sản phẩm');
+      assert.equal(await page.locator('.c26-card .c26-card__actions a[href^="/san-pham/"]').count(), cards, 'mỗi thẻ có nút tới trang sản phẩm');
+      assert.equal(await page.locator('.btn-web-soon').count(), 0);
       assert.equal(await page.locator('[data-cart-link]').first().isVisible(), true, 'giỏ hàng hiện');
       assert.equal(await page.locator('[data-shop-link]').first().isVisible(), true, 'biểu tượng tra cứu đơn hiện');
       assert.equal(await page.locator('footer a[href$="don-hang/"]').count(), 1, 'footer có link tra cứu đơn');
@@ -61,8 +64,7 @@ fs.mkdirSync(out, { recursive: true });
     }));
     const page = await ctx.newPage(); watch(page);
     await page.goto(`${base}/?shop-preview=${encodeURIComponent(apiBase)}`);
-    assert.equal(await page.locator('.product-card .btn-web-buy').count(), 8, 'thẻ trang chủ thành link Mua ngay');
-    assert.equal(await page.locator('.product-card .btn-web-buy').first().getAttribute('href'), '/san-pham/cs21/');
+    assert.equal(await page.locator('.c26-card .c26-card__actions a').first().getAttribute('href'), '/san-pham/cs21/', 'thẻ trang chủ dẫn tới trang sản phẩm');
 
     await page.goto(`${base}/san-pham/cs22/`);
     await page.locator('.pd-web-buy').click();
@@ -130,6 +132,8 @@ fs.mkdirSync(out, { recursive: true });
     assert.doesNotMatch(await page.locator('.shop-summary').innerText(), /Mua thêm/);
     results.push(`COD: ${codCode}, tổng 135.500đ, giỏ xóa sau khi đặt`);
 
+    const codFbEvents = await fbEvents(page); // đọc hàng đợi Pixel ở trang đơn COD trước khi rời trang
+
     // 3. Chuyển khoản QR đã tắt 02/12/2026: trang thanh toán chỉ còn COD.
     await page.evaluate(() => localStorage.setItem('cc-cart', JSON.stringify([{ sku: 'CS22', size: 'L', color: 'Da', quantity: 1 }])));
     await page.goto(`${base}/thanh-toan/`);
@@ -138,11 +142,12 @@ fs.mkdirSync(out, { recursive: true });
     assert.equal(await page.locator('input[name="method"][value="cod"]').isChecked(), true);
     assert.doesNotMatch(await page.locator('.shop-form').innerText(), /chuyển khoản|mã QR/i);
     results.push('Thanh toán: chỉ COD, không còn chuyển khoản QR');
+    await page.evaluate(() => localStorage.removeItem('cc-cart')); // trả giỏ trống cho bước CS100
 
     // Meta Pixel: AddToCart, InitiateCheckout, Purchase (COD khi tạo đơn) — ghi qua sự kiện cc:track.
     const tracked = await page.evaluate(() => JSON.parse(sessionStorage.getItem('__tracked') || '[]'));
     assert.deepEqual(tracked, ['AddToCart', 'InitiateCheckout', 'Purchase', 'InitiateCheckout']);
-    assert.ok((await fbEvents(page)).includes('Purchase'), 'lệnh fbq Purchase có trong hàng đợi Pixel');
+    assert.ok(codFbEvents.includes('Purchase'), 'lệnh fbq Purchase có trong hàng đợi Pixel');
     results.push(`Pixel: ${tracked.join(' → ')}`);
 
     // 4. Tra cứu: sai SĐT báo lỗi, đúng thì hiện đơn.
