@@ -69,7 +69,7 @@ for rel in ('index.html','cau-hoi-thuong-gap/index.html','huong-dan-su-dung/inde
     page = read(PROJECT/rel)
     # business 91 (03/12/2026): được nói "1–2 tiếng vào ban ngày để làm quen, tăng dần"; vẫn cấm mốc cứng 12 giờ, "1–2 giờ/ngày".
     check(not any(old in page for old in ('12 giờ', '1–2 giờ/ngày', '1-2 giờ/ngày')), 'Obsolete wear schedule: '+rel)
-check('Không gập hoặc cuộn viền' in read(PROJECT/'cau-hoi-thuong-gap/index.html'), 'Cuff folding advice')
+check('gập 1 nếp ở phía trên' in read(PROJECT/'cau-hoi-thuong-gap/index.html') and 'Không gập hoặc cuộn viền' not in read(PROJECT/'cau-hoi-thuong-gap/index.html'), 'Cuff folding advice (business 91)')
 check(not (BRAIN/'source'/'Comfycare_Master_Spec_v1.2.md').exists(), 'User-authorized obsolete source removal')
 web_prices = {}
 shopee_links = {}
@@ -106,8 +106,8 @@ returns = read(PROJECT/'chinh-sach-doi-tra/index.html')
 check('giảm đi 20%' not in returns, 'Old exchange formula remains')
 # business 90 (03/12/2026): từ lần đổi thứ hai khách hỗ trợ phí vận chuyển 20.000đ, không còn "phí vận chuyển 2 chiều".
 check('phí vận chuyển 20.000đ' in returns and '25.000đ' not in returns and 'hai chiều' not in returns and '2 chiều' not in returns, 'Exchange fee from 2nd time')
-# business 66 (03/11/2026): đơn Fanpage, website chỉ đổi size cùng mẫu, cùng màu; đơn sàn đổi mẫu thì trả hàng trên sàn rồi đặt lại.
-check('chỉ hỗ trợ đổi size cùng mẫu, cùng màu' in returns and 'trả hàng theo quy trình của sàn' in returns, 'Exchange scope wording')
+# business 74 (13/11/2026, thay business 66): mọi kênh đổi được size, màu, sản phẩm khác; đơn sàn vẫn có thể trả trên sàn rồi đặt lại.
+check('đổi được size, màu hoặc sang sản phẩm khác' in returns and 'cùng mẫu, cùng màu' not in returns and 'trả hàng theo quy trình của sàn' in returns, 'Exchange scope wording')
 check('ngoài điều kiện chuẩn' in returns and 'lỗi do sử dụng' in returns, 'Flexible exchange wording')
 check('giá sản phẩm mới' not in returns and 'Chuyển khoản trực tiếp' in returns, 'No exchange price formula; refund by transfer')
 # business 36: với khách chỉ nói "đổi trả 15 ngày", không dùng "bảo hành"; lỗi sản xuất cũng 15 ngày.
