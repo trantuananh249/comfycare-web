@@ -49,7 +49,8 @@ for row in master_rows:
     check(row in catalog, 'Master list/retail/CTV or multi-buy row differs: '+row.split('|')[1])
 check(len(master_rows) == 23, 'Master price coverage: 19 products and 4 combos')
 size_page = read(PROJECT/'huong-dan-chon-size/index.html')
-for sku, expected in [('CS14', ['≤44 cm', '>44–52 cm', 'không chọn CS14 theo cân nặng']),
+# business 91 (03/12/2026): CS14 chọn theo số đo, cân nặng chỉ tham khảo (thay 'không chọn CS14 theo cân nặng').
+for sku, expected in [('CS14', ['≤44 cm', '>44–52 cm', 'cân nặng chỉ tham khảo']),
                       ('CS25', ['| S | ≤35 |', '| XXL | ≥44 |'])]:
     product = read(CONTENT/'products'/f'{sku}.md')
     for value in expected:

@@ -4,8 +4,8 @@ import re, json, sqlite3, hashlib
 from workspace_paths import SITE as PROJECT, BRAIN_DB, CONTENT, QA_BASELINES
 # Nguồn duy nhất: Tuấn Anh Workspace/brain/brain.db
 BASELINE=QA_BASELINES/"data-brain-20261012"
-# Hash brain.db hiện hành so với baseline mới nhất (02/12: thêm business 89 — bỏ combo CS21 300.000đ trên Fanpage).
-DB_BASELINE=QA_BASELINES/"brain-baseline-20261202f.json"
+# Hash brain.db hiện hành so với baseline mới nhất (03/12: thêm business 90 — phí đổi từ lần 2 20.000đ; business 91 — câu mẫu CSKH anh duyệt).
+DB_BASELINE=QA_BASELINES/"brain-baseline-20261203a.json"
 OUT=PROJECT/"outputs/data-validation"
 OUT.mkdir(parents=True, exist_ok=True)
 DATA=CONTENT
@@ -62,6 +62,8 @@ check(not (DATA/'products/CS32.md').exists(),'NO_UNCONFIRMED_PRODUCT')
 # business 89 (02/12/2026): bỏ combo CS21 300.000đ; Fanpage 1 đôi 178.000đ + ship, từ 2 đôi 160.000đ/đôi.
 check('160.000đ/đôi' in text('products/CS21.md') and 'chỉ bán combo 2 đôi 300.000đ' not in text('products/CS21.md'),'CS21_FANPAGE')
 check('178.000đ' in text('products/CS21.md') and '199.000đ/đôi chưa được áp dụng' in text('products/CS21.md'),'NO_EXPERIMENTAL_PRICE')
+# business 90 (03/12/2026): phí vận chuyển đổi từ lần 2 là 20.000đ (thay 25.000đ của business 81).
+check('20.000đ' in records[90] and 'phí vận chuyển 20.000đ' in faq and 'phí vận chuyển 25.000đ' not in faq and 'phí vận chuyển 25.000đ' not in text('sales_script.md'),'EXCHANGE_FEE_2ND')
 changed=[]
 for f in (BASELINE/'before').rglob('*.md'):
     rel=f.relative_to(BASELINE/'before')
