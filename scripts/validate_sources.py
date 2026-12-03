@@ -67,6 +67,7 @@ for sku in ('CS33','CS34','CS35'):
     check('hạt silicon' not in read(PROJECT/'san-pham'/sku.lower()/'index.html'), 'Silicone web: '+sku)
 for rel in ('index.html','cau-hoi-thuong-gap/index.html','huong-dan-su-dung/index.html','chatbot.js'):
     page = read(PROJECT/rel)
+    # business 91 (03/12/2026): được nói "1–2 tiếng vào ban ngày để làm quen, tăng dần"; vẫn cấm mốc cứng 12 giờ, "1–2 giờ/ngày".
     check(not any(old in page for old in ('12 giờ', '1–2 giờ/ngày', '1-2 giờ/ngày')), 'Obsolete wear schedule: '+rel)
 check('Không gập hoặc cuộn viền' in read(PROJECT/'cau-hoi-thuong-gap/index.html'), 'Cuff folding advice')
 check(not (BRAIN/'source'/'Comfycare_Master_Spec_v1.2.md').exists(), 'User-authorized obsolete source removal')
@@ -103,6 +104,8 @@ for sku, amount in prices.items():
     check(web_prices.get(sku) == amount, 'Website price: '+sku)
 returns = read(PROJECT/'chinh-sach-doi-tra/index.html')
 check('giảm đi 20%' not in returns, 'Old exchange formula remains')
+# business 90 (03/12/2026): từ lần đổi thứ hai khách hỗ trợ phí vận chuyển 20.000đ, không còn "phí vận chuyển 2 chiều".
+check('phí vận chuyển 20.000đ' in returns and '25.000đ' not in returns and 'hai chiều' not in returns and '2 chiều' not in returns, 'Exchange fee from 2nd time')
 # business 66 (03/11/2026): đơn Fanpage, website chỉ đổi size cùng mẫu, cùng màu; đơn sàn đổi mẫu thì trả hàng trên sàn rồi đặt lại.
 check('chỉ hỗ trợ đổi size cùng mẫu, cùng màu' in returns and 'trả hàng theo quy trình của sàn' in returns, 'Exchange scope wording')
 check('ngoài điều kiện chuẩn' in returns and 'lỗi do sử dụng' in returns, 'Flexible exchange wording')
