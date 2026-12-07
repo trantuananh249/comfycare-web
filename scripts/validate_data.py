@@ -4,8 +4,8 @@ import re, json, sqlite3, hashlib
 from workspace_paths import SITE as PROJECT, BRAIN_DB, CONTENT, QA_BASELINES
 # Nguồn duy nhất: Tuấn Anh Workspace/brain/brain.db
 BASELINE=QA_BASELINES/"data-brain-20261012"
-# Hash brain.db hiện hành so với baseline mới nhất (04/12: business 96 — chốt 7 điểm khi rà soát tài liệu Drive).
-DB_BASELINE=QA_BASELINES/"brain-baseline-20261204b.json"
+# Hash brain.db hiện hành so với baseline mới nhất (07/12: business 97 nhân sự, business 98 thành phần Beli công bố).
+DB_BASELINE=QA_BASELINES/"brain-baseline-20261207a.json"
 OUT=PROJECT/"outputs/data-validation"
 OUT.mkdir(parents=True, exist_ok=True)
 DATA=CONTENT
