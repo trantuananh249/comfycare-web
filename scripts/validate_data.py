@@ -5,7 +5,7 @@ from workspace_paths import SITE as PROJECT, BRAIN_DB, CONTENT, QA_BASELINES
 # Nguồn duy nhất: Tuấn Anh Workspace/brain/brain.db
 BASELINE=QA_BASELINES/"data-brain-20261012"
 # Hash brain.db hiện hành so với baseline mới nhất (07/12: business 99 mục 6 dòng cảnh báo dị ứng).
-DB_BASELINE=QA_BASELINES/"brain-baseline-20261208.json"
+DB_BASELINE=QA_BASELINES/"brain-baseline-20261208b.json"
 OUT=PROJECT/"outputs/data-validation"
 OUT.mkdir(parents=True, exist_ok=True)
 DATA=CONTENT
