@@ -251,8 +251,8 @@
     return h('div', { class: 'shop-summary' },
       h('dl', {}, rows.map(([k, v]) => h('div', {}, h('dt', {}, k), h('dd', {}, v)))),
       h('div', { class: 'shop-summary__total' }, h('span', {}, 'Tổng thanh toán'), h('strong', {}, vnd(quote.total))),
-      missing > 0 && !placed ? h('p', { class: 'shop-muted' }, `Mua thêm ${vnd(missing)} để được miễn phí vận chuyển.`) : null,
-      h('p', { class: 'shop-muted' }, 'Giá bán lẻ, đã gồm VAT.'));
+      missing > 0 && !placed ? h('p', { class: 'shop-muted' }, `Mua thêm ${vnd(missing)} để được miễn phí vận chuyển và tặng túi giặt.`) : null,
+      h('p', { class: 'shop-muted' }, 'Mua từ 2 sản phẩm giảm 10% (không tính phụ kiện). Giá đã gồm VAT.'));
   }
 
   // ----- /cart/ -----

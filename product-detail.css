@@ -1011,3 +1011,7 @@
 /* Giá niêm yết gạch ngang (anh duyệt 13/11). */
 .t26.product-detail-page .pd-price del { display: block; color: var(--t-muted, #64748b); font-size: 18px; font-weight: 500; }
 .pd-rcard__price del { color: var(--t-muted, #64748b); font-size: .75em; font-weight: 500; }
+
+/* Business 102 (10/12/2026): giá khi mua từ 2 sản phẩm. */
+.pd-price-2 { margin: .25rem 0 0; font-size: .95rem; color: var(--teal-700, #0f766e); }
+.pd-price-2 strong { font-weight: 700; }

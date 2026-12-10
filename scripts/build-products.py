@@ -130,9 +130,15 @@ def parse_catalog():
         if heading:
             section = heading[1]
             continue
+        combo = re.match(r'\| \*\*(CS\d+) Combo 2\*\* \|', line)
+        if combo and combo[1] in products:
+            # Business 102 (10/12/2026): mua từ 2 sản phẩm, mỗi sản phẩm C1 tính giá Combo 2 chia 2 (web không bán combo dạng mã riêng).
+            cells = [c.strip() for c in line.strip().strip('|').split('|')]
+            products[combo[1]]['price_2'] = money(cells[3]) // 2
+            continue
         row = re.match(r'\| \*\*(CS\d+)\*\* \|', line)
         if not row or section not in CATEGORIES:
-            continue  # Bỏ dòng "Combo 2": web không bán combo (Q4, Q5).
+            continue
         cells = [c.strip() for c in line.strip().strip('|').split('|')]
         group, route, label = CATEGORIES[section]
         # D.1–D.3: cột 4 là giá bán lẻ/TMĐT; D.4 (CS100) chỉ có một mức giá ở cột 4.
@@ -140,7 +146,9 @@ def parse_catalog():
                             'category_route': route, 'category_label': label,
                             'price': money(cells[3]),
                             # Anh duyệt 13/11: hiện giá niêm yết gạch ngang (D.1–D.3 cột 3); D.4 chỉ có một mức giá.
-                            'list_price': money(cells[2]) if section != 'D.4' and money(cells[2]) > money(cells[3]) else None}
+                            'list_price': money(cells[2]) if section != 'D.4' and money(cells[2]) > money(cells[3]) else None,
+                            # Business 102: đơn giá khi đơn có từ 2 sản phẩm (C2 cột "Mua từ 2"; C1 gán ở dòng Combo 2; phụ kiện không giảm).
+                            'price_2': money(cells[4]) if section in ('D.1', 'D.2') else None}
     gifts = re.search(r'Tặng kèm cho:\*\* ([^(]+)', read(KNOWLEDGE / 'products/catalog_pricing.md'))[1]
     gift_skus = set(re.findall(r'CS\d+', gifts))
     assert gift_skus == {'CS21', 'CS22', 'CS23', 'CS24', 'CS33', 'CS34'}, 'D.5 thay đổi: rà lại quà CS100'
@@ -541,8 +549,9 @@ def render_page(p, head, css_version, js_version, theme_version):
         ('pd-doi-tra', 'Đổi trả', exchange_panel if ('exchange' in cards or 'gift' in cards) else ''),
     ]
     panel_spec = [x for x in panel_spec if x[2].strip()]
+    TABINDEX_OFF = ' tabindex="-1"'  # Python 3.9 không cho dấu \ trong f-string.
     tabs = ''.join(
-        f'<button class="pd-tab" type="button" role="tab" id="{pid}-tab" aria-controls="{pid}" aria-selected="{"true" if i == 0 else "false"}"{"" if i == 0 else " tabindex=\"-1\""}>{label}</button>'
+        f'<button class="pd-tab" type="button" role="tab" id="{pid}-tab" aria-controls="{pid}" aria-selected="{"true" if i == 0 else "false"}"{"" if i == 0 else TABINDEX_OFF}>{label}</button>'
         for i, (pid, label, _) in enumerate(panel_spec))
     panels = ''.join(
         f'''
@@ -557,7 +566,8 @@ def render_page(p, head, css_version, js_version, theme_version):
     }
     services = [('swap', 'Đổi trả 15 ngày'), ('truck', 'Giao hàng toàn quốc')]
     services.append(('gift', 'Tặng kèm dụng cụ xỏ tất CS100') if p['gift_cs100'] else ('chat', 'Tư vấn size qua Zalo'))
-    service_row = ''.join(f'<li{" class=\"pd-gift\"" if i == "gift" else ""}>{SVC[i]}<span>{t}</span></li>' for i, t in services)
+    GIFT_CLS = ' class="pd-gift"'
+    service_row = ''.join(f'<li{GIFT_CLS if i == "gift" else ""}>{SVC[i]}<span>{t}</span></li>' for i, t in services)
     related = ''.join(
         f'''
             <article class="pd-rcard">
@@ -620,7 +630,7 @@ def render_page(p, head, css_version, js_version, theme_version):
               <span class="pd-cat">{escape(p["category_label"])}</span>
               <h1>{name}</h1>
               <p class="pd-sku">{sku}</p>
-              <p class="pd-price">{f'<del aria-label="Giá niêm yết {vnd(p["list_price"])}">{vnd(p["list_price"])}</del>' if p.get("list_price") else ''}<strong>{vnd(p["price"])}</strong><small>Giá cho 1 {unit}{' (2 chiếc)' if unit == 'đôi' else ''}, đã gồm VAT</small></p>
+              <p class="pd-price">{f'<del aria-label="Giá niêm yết {vnd(p["list_price"])}">{vnd(p["list_price"])}</del>' if p.get("list_price") else ''}<strong>{vnd(p["price"])}</strong><small>Giá cho 1 {unit}{' (2 chiếc)' if unit == 'đôi' else ''}, đã gồm VAT</small></p>{f'<p class="pd-price-2">Mua từ 2 sản phẩm: <strong>{vnd(p["price_2"])}</strong>/{unit} (giảm 10%). Tiền hàng từ 300.000đ miễn ship, tặng túi giặt.</p>' if p.get("price_2") else ''}
               {pressure}
               {scope}
               <form class="pd-options" aria-label="Chọn phân loại" onsubmit="return false">
