@@ -1140,3 +1140,30 @@ a.t-sku:hover { background: #ffe2b8; }
 @media (max-width: 360px) {
   .t26 .rv-summary { white-space: normal; } /* 320px: dòng 5 sao không vừa một dòng, cho xuống dòng (02/12/2026) */
 }
+
+/* Điện thoại: menu trên cùng gọn hơn, khối "Cùng tìm đôi tất vừa ý" thấp hơn (28/12/2026). */
+@media (max-width: 760px) {
+  .t26 [data-site-header] { min-height: 77px; }
+  .t26 .top-bar__inner { min-height: 26px; padding-block: 0; }
+  .t26 .top-bar__item { min-height: 26px; gap: 4px; font-size: 12px; }
+  .t26 .top-bar__icon { width: 11px; height: 11px; flex-basis: 11px; }
+  .t26 .header__inner { min-height: 50px; gap: 6px; }
+  .t26 .brand { gap: 7px; }
+  .t26 .brand img { width: 28px; height: 28px; flex-basis: 28px; }
+  .t26 .brand span { font-size: 16.5px; }
+  .t26 .header-cart:not([hidden]) { width: 34px; height: 34px; }
+  .t26 .header-cart svg { width: 20px; height: 20px; }
+  .t26 .nav-toggle { width: 34px; height: 34px; margin-left: 2px; border-radius: 9px; }
+  .t26 .nav-toggle span { width: 15px; }
+  .t26 .main-nav.is-open { top: 50px; }
+
+  .t-cta__inner { grid-template-columns: 52px minmax(0, 1fr); gap: 10px 12px; padding: 16px 0; }
+  .t-cta__avatar { width: 52px; height: 52px; border-width: 2px; }
+  .t-cta h2 { font-size: 18px; line-height: 1.25; }
+  .t-cta p { margin-top: 2px; font-size: 13.5px; line-height: 1.4; }
+  .t-cta__inner .t-btn { min-height: 44px; padding: 0 16px; font-size: 16px; }
+}
+@media (max-width: 360px) {
+  .t26 .brand span { font-size: 16px; }
+  .t26 .brand img { width: 28px; height: 28px; flex-basis: 28px; }
+}
