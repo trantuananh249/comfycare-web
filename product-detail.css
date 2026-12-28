@@ -836,17 +836,11 @@
 .pd-rcard__sku { color: var(--t-teal); font-weight: 700; font-size: 18px; }
 .pd-rcard__price { margin: 4px 0 10px; color: #e8890c; font-weight: 800; font-size: 24px; }
 .pd-reviews { margin-top: 28px; padding: 22px 28px 28px; border-radius: 22px; background: var(--t-teal-soft); }
-.pd-reviews h2 { margin: 0 0 16px; color: var(--t-deep); text-align: center; font-size: clamp(24px, 2.4vw, 32px); }
-.pd-reviews__grid { display: grid; grid-template-columns: minmax(0, 1fr); gap: 18px; max-width: 760px; margin-inline: auto; }
-.pd-review a { display: block; cursor: zoom-in; }
-.pd-review { margin: 0; padding: 14px 16px; border-radius: 16px; background: #fff; }
-.pd-review figcaption { display: flex; align-items: center; gap: 10px; margin-bottom: 8px; color: var(--t-ink); font-weight: 700; }
-.pd-review figcaption span { color: var(--t-teal); font-size: 40px; line-height: .6; font-family: Georgia, serif; }
-.pd-review img { width: 100%; height: auto; border-radius: 8px; }
+.pd-reviews h2 { margin: 0; color: var(--t-deep); text-align: center; font-size: clamp(24px, 2.4vw, 32px); }
 
 @media (max-width: 900px) {
   .t26.product-detail-page .pd-hero__grid { grid-template-columns: minmax(0, 1fr); }
-  .t26.product-detail-page .pd-size__grid, .pd-related__grid, .pd-reviews__grid { grid-template-columns: minmax(0, 1fr); }
+  .t26.product-detail-page .pd-size__grid, .pd-related__grid { grid-template-columns: minmax(0, 1fr); }
   .pd-wear { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .pd-more { columns: 1; }
 }
@@ -1015,3 +1009,9 @@
 /* Business 102 (10/12/2026): giá khi mua từ 2 sản phẩm. */
 .pd-price-2 { margin: .25rem 0 0; font-size: .95rem; color: var(--teal-700, #0f766e); }
 .pd-price-2 strong { font-weight: 700; }
+
+/* Đánh giá dạng thẻ chữ (28/12/2026): CSS thẻ ở theme-2026.css. */
+@media (max-width: 760px) {
+  .pd-reviews { padding: 16px 12px 14px; border-radius: 18px; }
+  .pd-reviews h2 { text-align: left; font-size: 21px; }
+}

@@ -579,12 +579,22 @@ def render_page(p, head, css_version, js_version, theme_version):
                 <a class="t-btn t-btn--outline t-btn--small" href="{r["url"]}">Xem chi tiết</a>
               </div>
             </article>''' for r in p['related'])
+    # Đánh giá dạng thẻ chữ, giống trang chủ (28/12/2026). Nội dung là bản tóm tắt FB-01, 03, 04, 05
+    # trong brain/content/customers/ — không thêm lời khách; không dùng ảnh chụp Shopee.
+    quote = '<svg class="h47-rv__q" viewBox="0 0 32 24" aria-hidden="true"><path d="M0 24V14.4C0 6.2 4.1 1.4 12.2 0l1.4 3.6C9.4 4.9 7.3 7.4 7 11h6.2v13H0Zm18.8 0V14.4C18.8 6.2 22.9 1.4 31 0l1 3.6c-4.2 1.3-6.3 3.8-6.6 7.4H32v13H18.8Z"/></svg>'
     reviews = ''.join(
         f'''
-            <figure class="pd-review">
-              <figcaption><span aria-hidden="true">“</span>Khách hàng trên Shopee</figcaption>
-              <a href="/assets/reviews/review-shopee-0{i}.png" target="_blank" rel="noopener" aria-label="Xem ảnh đánh giá {i} cỡ lớn"><img src="/assets/reviews/review-shopee-0{i}-800.webp" srcset="/assets/reviews/review-shopee-0{i}-480.webp 480w, /assets/reviews/review-shopee-0{i}-800.webp 800w" sizes="(max-width: 860px) calc(100vw - 72px), 760px" alt="Đánh giá của khách hàng trên Shopee Comfycare" width="480" height="{h}" loading="lazy" decoding="async" /></a>
-            </figure>''' for i, h in ((1, 147), (2, 160), (3, 151)))
+                <article class="review-slide h47-rv__card">
+                  <div class="h47-rv__top">{quote}<p class="h47-rv__stars" role="img" aria-label="5 trên 5 sao">★★★★★</p></div>
+                  <h3>{t}</h3>
+                  <p class="h47-rv__text">{x}</p>
+                  <p class="h47-rv__meta"><span class="h47-rv__tag">Khách Shopee</span> <span>{v} · <time datetime="{d}">{dm}</time></span></p>
+                </article>''' for t, x, v, d, dm in (
+            ("Mua lại lần hai", "Đóng gói cẩn thận, giao nhanh, đúng mẫu.", "Da · S/M", "2024-08-14", "08/2024"),
+            ("Ôm chân, không cuộn, không bí", "Khách thấy hợp khi đi lại nhiều.", "Đen · S/M", "2025-10-04", "10/2025"),
+            ("Phân vân lúc đầu, hài lòng vì được tư vấn", "Tư vấn nhiệt tình, đóng gói cẩn thận, có quà kèm.", "Đen · M", "2024-10-10", "10/2024"),
+            ("Giao nhanh, có hộp và mã kiểm tra", "Khách dùng rồi mới đánh giá.", "Da · L", "2024-11-15", "11/2024"),
+        ))
 
     return f'''<!doctype html>
 <html lang="vi">
@@ -673,9 +683,19 @@ def render_page(p, head, css_version, js_version, theme_version):
           <div class="pd-related__grid">{related}
           </div>
           <div class="pd-reviews">
-            <h2>Lắng nghe để đồng hành tốt hơn</h2>
-            <div class="pd-reviews__grid">{reviews}
+            <div class="h47-rv__head">
+              <h2>Lắng nghe để đồng hành tốt hơn</h2>
+              <p class="h47-rv__sum"><span class="h47-rv__stars" aria-hidden="true">★★★★★</span> <span>4 đánh giá 5 sao từ khách mua trên Shopee<span class="h47-rv__brand"> Comfycare</span></span></p>
             </div>
+            <div class="review-carousel h47-rv__car">
+              <div class="review-carousel__viewport">
+                <div class="review-carousel__track">{reviews}
+                </div>
+              </div>
+              <div class="carousel-dots" role="group" aria-label="Chuyển đánh giá"></div>
+            </div>
+            <p class="h47-rv__note">Tóm tắt từ đánh giá của khách. Cảm nhận mỗi người có thể khác nhau.</p>
+            <a class="t-link h47-rv__more" href="https://shopee.vn/comfycare_official_store" target="_blank" rel="noopener noreferrer"><span class="t-link__t">Xem tất cả đánh giá trên Shopee</span> <span aria-hidden="true">→</span></a>
           </div>
         </div>
       </section>
